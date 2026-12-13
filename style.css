@@ -77,3 +77,6 @@ small { color: var(--suave); }
 .grupo.dia5 { border-top: 5px solid #1f4bd8; }
 .grupo.dia20 { border-top: 5px solid #1c9a58; }
 select { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; color: var(--tinta); border: 1px solid var(--linha); border-radius: 8px; background: #fff; }
+
+.rec-in { width: 130px; margin: 0; text-align: right; font-weight: 600; background: var(--pendente); border-color: #e6d36a; color: var(--pendente-tx); }
+.linha-r label { margin: 0; font-size: 1rem; color: var(--tinta); }
