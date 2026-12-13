@@ -18,8 +18,13 @@ const nomeMes = s => { const [y, m] = s.split('-').map(Number); return new Date(
 // ---------- API ----------
 async function api(corpo) {
   if (!cfg.url) throw new Error('Configure a conexão com a planilha (botão "Conexão").');
-  const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ ...corpo, token: cfg.token }) });
-  const j = await r.json();
+  let j;
+  try {
+    const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ ...corpo, token: cfg.token }) });
+    j = await r.json();
+  } catch (e) {
+    throw new Error('Não consegui falar com o Apps Script. Confira se a implantação está com acesso "Qualquer pessoa", se a URL termina em /exec e se foi publicada uma nova versão após cada alteração no código.');
+  }
   if (!j.ok) throw new Error(j.erro || 'Erro desconhecido');
   return j;
 }
