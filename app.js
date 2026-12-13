@@ -86,7 +86,7 @@ function render() {
       <aside class="resumo">
         <h3>Total dia ${String(dia).padStart(2, '0')}: ${brl(total)}</h3>
         <div class="linha-r">Falta pagar <span class="pill falta">${brl(falta)}</span></div>
-        <div class="linha-r">Recebo <button class="pill rec" data-rec="${dia}" title="Clique para alterar">${brl(recebo)}</button></div>
+        <div class="linha-r"><label for="rec${dia}">Recebo</label><input id="rec${dia}" class="rec-in" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" data-rec="${dia}" value="${recebo || ''}"></div>
         <div class="linha-r">Valor pós pg <span class="pill ${sobra < 0 ? 'neg' : 'ok'}">${brl(sobra)}</span></div>
       </aside>
     </section>`;
@@ -102,13 +102,9 @@ $('#grupos').addEventListener('click', e => {
   if (t.dataset.new) abrirDespesa(null, Number(t.dataset.new));
   if (t.dataset.edit) abrirDespesa(dados.despesas.find(d => d.id === t.dataset.edit));
   if (t.dataset.del && confirm('Excluir esta despesa em todos os meses?')) enviar({ action: 'delete', id: t.dataset.del });
-  if (t.dataset.rec) {
-    const dia = Number(t.dataset.rec);
-    const v = prompt(`Quanto você recebe no dia ${dia} (${nomeMes(mes)})?`, receitaDe(dia));
-    if (v !== null && v.trim() !== '') enviar({ action: 'receita', mes, dia, valor: Number(v.replace(',', '.')) || 0 });
-  }
 });
 $('#grupos').addEventListener('change', e => {
+  if (e.target.dataset.rec) enviar({ action: 'receita', mes, dia: Number(e.target.dataset.rec), valor: Number(e.target.value) || 0 });
   if (e.target.dataset.pay) enviar({ action: 'pay', id: e.target.dataset.pay, mes, pago: e.target.checked });
 });
 
@@ -135,6 +131,7 @@ formD.addEventListener('submit', e => {
     parcelas: Number(f.get('parcelas')), obs: f.get('obs').trim()
   };
   dlgD.close();
+  mes = despesa.primeira;
   enviar({ action: editandoId ? 'update' : 'add', despesa });
 });
 
