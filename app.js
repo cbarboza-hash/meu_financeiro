@@ -15,6 +15,11 @@ const idx = s => { const [y, m] = s.split('-').map(Number); return y * 12 + m - 
 const doIdx = i => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
 const nomeMes = s => { const [y, m] = s.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); };
 
+const normMes = s => {
+  const m = String(s || '').match(/(\d{4})-(\d{1,2})/);
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}` : '';
+};
+
 // ---------- API ----------
 async function api(corpo) {
   if (!cfg.url) throw new Error('Configure a conexão com a planilha (botão "Conexão").');
@@ -34,7 +39,10 @@ async function carregar() {
   try {
     aviso('');
     const j = await api({ action: 'list' });
-    dados = { despesas: j.despesas, receitas: j.receitas };
+    dados = {
+      despesas: j.despesas.map(d => ({ ...d, primeira: normMes(d.primeira), dia: Number(d.dia), valor: Number(d.valor), parcelas: Number(d.parcelas) })),
+      receitas: j.receitas.map(r => ({ ...r, mes: normMes(r.mes), dia: Number(r.dia), valor: Number(r.valor) }))
+    };
   } catch (e) { aviso(e.message); }
   render();
 }
@@ -56,6 +64,9 @@ const receitaDe = dia => (dados.receitas.find(r => r.mes === mes && r.dia === di
 // ---------- render ----------
 function render() {
   $('#tituloMes').textContent = nomeMes(mes);
+  const semMes = dados.despesas.filter(d => !d.primeira).length;
+  $('#info').textContent = `${dados.despesas.length} despesa(s) na planilha, ${dados.despesas.filter(ativaNoMes).length} neste mês` +
+    (semMes ? ` — ${semMes} sem mês de início válido` : '');
   const doMes = dados.despesas.filter(ativaNoMes);
   const dias = [5, 20]; // dois blocos fixos, como na planilha
 
